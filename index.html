@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Corre Xinguara 2026</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    font-family:Arial, sans-serif;
+    background:linear-gradient(135deg,#020617,#0f172a);
+    color:#fff;
+}
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 40px;
+}
+
+header img{height:60px}
+
+nav a{
+    color:#ccc;
+    margin-left:20px;
+    text-decoration:none;
+}
+
+.hero{
+    text-align:center;
+    padding:40px;
+}
+
+.hero h1{
+    font-size:36px;
+}
+
+.hero span{
+    color:#facc15;
+}
+
+input{
+    padding:12px;
+    width:300px;
+    border-radius:8px;
+    border:none;
+    margin-top:20px;
+}
+
+button{
+    padding:12px 18px;
+    background:#2563eb;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.cards{
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    margin:30px;
+    flex-wrap:wrap;
+}
+
+.card{
+    background:#020617;
+    padding:20px;
+    border-radius:10px;
+    border:1px solid #1e293b;
+}
+
+.container{
+    width:90%;
+    margin:auto;
+    background:#020617;
+    border-radius:10px;
+    padding:20px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:10px;
+}
+
+th{
+    background:#1e3a8a;
+}
+
+tr{
+    border-bottom:1px solid #1e293b;
+}
+
+tr:hover{
+    background:#1e293b;
+}
+
+.m{
+    background:#2563eb;
+    padding:4px 8px;
+    border-radius:6px;
+}
+
+.f{
+    background:#e11d48;
+    padding:4px 8px;
+    border-radius:6px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <img src="logo.png">
+    <nav>
+        <a href="#">Início</a>
+        <a href="#">Inscritos</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>Consulta de <span>Inscritos</span></h1>
+    <p>Corre Xinguara 2026</p>
+
+    <input type="text" id="busca" placeholder="Digite o nome...">
+    <button onclick="buscar()">Buscar</button>
+</section>
+
+<div class="cards">
+    <div class="card">
+        <h3>Total</h3>
+        <p id="total">0</p>
+    </div>
+    <div class="card">
+        <h3>Data</h3>
+        <p>17/05/2026</p>
+    </div>
+</div>
+
+<div class="container">
+<table>
+<thead>
+<tr>
+<th>Nº</th>
+<th>Nome</th>
+<th>Categoria</th>
+<th>Sexo</th>
+</tr>
+</thead>
+<tbody id="tabela"></tbody>
+</table>
+</div>
+
+<script>
+let dados=[];
+
+fetch('dados.csv')
+.then(res=>res.text())
+.then(texto=>{
+
+    const linhas = texto.split('\n');
+
+    dados = linhas
+    .map(l => l.trim())
+    .filter(l => l && !l.toLowerCase().includes("font") && !l.toLowerCase().includes("@"))
+    .map(l => l.split(/[,;]+/))
+    .filter(item => item.length >= 4 && !isNaN(item[0]));
+
+    mostrar(dados);
+
+    document.getElementById("total").innerText = dados.length;
+});
+
+function mostrar(lista){
+    const tabela=document.getElementById("tabela");
+    tabela.innerHTML="";
+
+    lista.forEach(item=>{
+        let sexo = item[3].toLowerCase().includes("f")
+        ? '<span class="f">Feminino</span>'
+        : '<span class="m">Masculino</span>';
+
+        tabela.innerHTML += `
+        <tr>
+        <td>${item[0]}</td>
+        <td>${item[1]}</td>
+        <td>${item[2]}</td>
+        <td>${sexo}</td>
+        </tr>`;
+    });
+}
+
+function buscar(){
+    const termo=document.getElementById("busca").value.toLowerCase();
+
+    const filtrado=dados.filter(item =>
+        item[1].toLowerCase().includes(termo)
+    );
+
+    mostrar(filtrado);
+}
+</script>
+
+</body>
+</html>
